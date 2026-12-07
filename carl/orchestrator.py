@@ -2,6 +2,8 @@
 
 from time import perf_counter
 
+from .adapters import extract_standalone_candidate_claim
+
 from .contracts import EvidenceGraph, PostRequest, PostResult
 from .recovery import EvidenceKey, EvidenceProvider, recover
 from .validators import _resolvable, validate
@@ -58,7 +60,8 @@ def run(
 ) -> PostResult:
     """Validate first, then permit at most one correction and one recovery batch."""
     start = perf_counter()
-    working = request
+    extracted = extract_standalone_candidate_claim(request)
+    working = request.model_copy(update={"claims": [extracted]}) if extracted else request
     result = validate(working, job_id=job_id)
     path = ["deterministic_validation"]
     elapsed_ms = lambda: (perf_counter() - start) * 1000
