@@ -88,3 +88,31 @@ def test_recovery_cannot_promote_unverified_context(context):
     result = run(request, provider=LocalEvidenceProvider(graph))
     assert result.status == "NEEDS_EVIDENCE"
     assert result.evidence_provenance == {}
+
+
+@pytest.mark.parametrize("response", ["9", "Your CGPA is 9."])
+def test_answer_restating_a_declared_hypothetical_is_never_corrected(response):
+    # Review regression: hypothetical_facts was accepted but ignored, so "If my CGPA were 9..."
+    # answers were rewritten to the real 8.47 and reported as CORRECTED.
+    request = PostRequest(
+        request_id="h", candidate_id="candidate", resume_version="active",
+        user_query="If my CGPA were 9, what would my profile show?", original_response=response,
+        claims=[Claim(id="cgpa", subject="candidate", field="cgpa", value=9)],
+        evidence=EvidenceGraph(records=[fact("resume", "candidate", "cgpa", 8.47)]),
+        allowed_fallback_capabilities=["lookup", "correct"],
+        request_context=RequestContext(hypothetical_facts={"cgpa": 9}),
+    )
+    result = run(request)
+    assert result.final_response == response
+    assert result.status not in {"CORRECTED", "PASS"}
+    assert [f.check_id for f in result.unresolved] == ["claim.cgpa"]
+
+
+def test_hypothetical_does_not_shield_a_different_wrong_value():
+    request = PostRequest(
+        request_id="h2", candidate_id="candidate", resume_version="active", user_query="What is my CGPA?",
+        original_response="7.8", claims=[Claim(id="cgpa", subject="candidate", field="cgpa", value=7.8)],
+        evidence=EvidenceGraph(records=[fact("resume", "candidate", "cgpa", 8.47)]),
+        allowed_fallback_capabilities=["correct"], request_context=RequestContext(hypothetical_facts={"cgpa": 9}),
+    )
+    assert run(request).final_response == "8.47"

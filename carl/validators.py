@@ -160,9 +160,15 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
         ):
             issues.append(Finding(check_id=check_id, reason="Soft preference differs" if rule.kind == "soft" else "Rule violated", evidence_ids=ids))
 
+    hypotheticals = request.request_context.hypothetical_facts
     for claim in request.claims:
         check_id = f"claim.{claim.id}"
         checks.append(check_id)
+        if (claim.subject == request.candidate_id and claim.field in hypotheticals
+                and _equal(hypotheticals[claim.field], claim.value, claim.field)):
+            # The answer restates the user's hypothetical; it is neither verified nor wrong.
+            unresolved.append(Finding(check_id=check_id, reason="Claim restates a request hypothetical, not a verified fact"))
+            continue
         if claim.field == "eligible" and claim.value is True:
             relevant = [f for f in issues + unresolved if f.check_id.startswith("eligibility.")]
             finding = Finding(check_id=check_id, reason="Eligibility assertion lacks support",
