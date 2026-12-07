@@ -79,4 +79,4 @@ See the [integration guide](INTEGRATION.md) for endpoint contracts, policy decis
 
 ## Evaluation and evidence appendix
 
-The [evaluation report](EVALUATION.md) explains the synthetic suites and their limits. The [evidence appendix index](docs/EVIDENCE_APPENDIX.md) records the PDF handoff and the distinction between audit summaries, captured evidence, and simulation fixtures.
+The [evaluation report](EVALUATION.md) explains the synthetic suites and their limits. The [evidence appendix index](docs/EVIDENCE_APPENDIX.md) and linked manifest map Q01–Q28 to the privately held appendix and identify screenshot-backed and text-only records.
