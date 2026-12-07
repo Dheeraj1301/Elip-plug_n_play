@@ -1,4 +1,7 @@
 from pathlib import Path
+import json
+import subprocess
+import sys
 
 import pytest
 
@@ -28,6 +31,26 @@ def test_replay_refuses_mixed_splits():
     cases[-1] = cases[-1].model_copy(update={"split": "held_out"})
     with pytest.raises(ValueError, match="separately"):
         replay(cases)
+
+
+def test_readiness_requires_exact_status_findings_and_answer():
+    cases = load_cases()
+    good = cases[0].model_copy(update={"expected_adaptive_status": "PASS"})
+    wrong_status = cases[1].model_copy(update={"expected_adaptive_status": "NEEDS_EVIDENCE"})
+    result = replay([good, wrong_status])["readiness"]
+    assert result["exact_case_pass_rate"] == 0.5
+    assert result["mismatches"] == [{"case_id": wrong_status.case_id, "dimensions": ["status"]}]
+    assert replay(cases)["readiness"]["exact_case_pass_rate"] is None
+
+
+def test_simulator_cli_recovers_evidence_from_file():
+    root = Path(__file__).parents[1]
+    response = subprocess.run([sys.executable, "-m", "carl", "evaluation/demo_request.json"],
+                              cwd=root, capture_output=True, text=True, check=True)
+    result = json.loads(response.stdout)
+    assert result["status"] == "CORRECTED"
+    assert result["final_response"] == "8.47"
+    assert result["llm_calls"] == 0
 
 
 def test_flagging_the_wrong_check_is_not_a_true_positive():

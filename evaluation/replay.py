@@ -25,6 +25,10 @@ class ReplayCase(Contract):
     recoverable: EvidenceGraph = Field(default_factory=EvidenceGraph)
     expected_findings: set[str] = Field(default_factory=set)
     accepted_final_responses: list[str] = Field(default_factory=list)
+    expected_adaptive_status: Literal[
+        "PASS", "CORRECTED", "PARTIALLY_VERIFIED", "NEEDS_EVIDENCE",
+        "NEEDS_CLARIFICATION", "FAILED",
+    ] | None = None
 
 
 def replay(cases: list[ReplayCase]) -> dict:
@@ -113,18 +117,55 @@ def replay(cases: list[ReplayCase]) -> dict:
             "estimated_api_cost_usd": sum(row["api_cost_usd"] for row in selected)
             if all(row["api_cost_usd"] is not None for row in selected) else None,
         }
+    adaptive_rows = {row["case_id"]: row for row in rows if row["variant"] == "adaptive"}
+    mismatches, critical, unscored = [], [], []
+    for case in cases:
+        row = adaptive_rows[case.case_id]
+        reasons = []
+        if not case.expected_adaptive_status or not case.accepted_final_responses:
+            unscored.append(case.case_id)
+        else:
+            if row["status"] != case.expected_adaptive_status:
+                reasons.append("status")
+            if row["observed"] != row["expected"]:
+                reasons.append("findings")
+            if row["unaccepted_change"] or (row["correctable"] and not row["accepted_change"]):
+                reasons.append("response")
+        if row["llm_calls"] or (row["changed"] and not row["expected"]) or (
+            row["status"] == "PASS" and any(key.startswith("eligibility.") for key in row["expected"])
+        ):
+            critical.append(case.case_id)
+        if reasons:
+            mismatches.append({"case_id": case.case_id, "dimensions": reasons})
+    scored = len(cases) - len(unscored)
+    passed = scored - len(mismatches)
+    readiness = {
+        "scored": scored, "passed": passed,
+        "exact_case_pass_rate": passed / scored if scored else None,
+        "mismatches": mismatches, "unscored": unscored, "critical": critical,
+    }
     return {"evidence_class": cases[0].evidence_class, "split": cases[0].split,
-            "case_count": len(cases), "metrics": metrics, "rows": rows}
+            "case_count": len(cases), "metrics": metrics, "readiness": readiness, "rows": rows}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cases", type=Path, help="JSONL replay cases")
+    parser.add_argument("--check-readiness", action="store_true",
+                        help="require a fully scored synthetic holdout at or above 97%%")
     args = parser.parse_args()
     cases = [ReplayCase.model_validate_json(line)
              for line in args.cases.read_text(encoding="utf-8").splitlines() if line.strip()]
-    print(json.dumps(replay(cases), indent=2))
+    report = replay(cases)
+    print(json.dumps(report, indent=2))
+    if args.check_readiness:
+        readiness = report["readiness"]
+        if (report["split"] != "held_out" or report["evidence_class"] != "synthetic"
+                or readiness["unscored"] or readiness["critical"]
+                or (readiness["exact_case_pass_rate"] or 0) < 0.97):
+            return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

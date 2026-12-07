@@ -2,6 +2,8 @@
 
 CARL is an architecture-agnostic validation and adaptive fallback layer for AI-powered career assistants. Use `carl.orchestrator.run` for the offline fallback path and `carl.validators.validate` for validation alone.
 
+Run the standalone simulator from the repository root with `python -m carl evaluation/demo_request.json`. It accepts a JSON envelope containing the simulated host request and optional recoverable evidence. A path of `-` reads standard input. Results are JSON on standard output, and malformed input exits with code 2.
+
 The Phase 1 checkpoint adds v1 Python contracts and evidence graph types. Run contract checks with `python -m pytest`. See [project memory](docs/PROJECT_MEMORY.md) for the repository index and retrieval plan.
 
 ## Phase 0 status

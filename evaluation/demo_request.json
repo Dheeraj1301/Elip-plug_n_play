@@ -1,0 +1,27 @@
+{
+  "request": {
+    "request_id": "synthetic-demo",
+    "candidate_id": "candidate",
+    "resume_version": "v1",
+    "user_query": "What is my CGPA?",
+    "original_response": "7.8",
+    "claims": [
+      {"id": "cgpa", "subject": "candidate", "field": "cgpa", "value": 7.8}
+    ],
+    "allowed_fallback_capabilities": ["lookup", "correct"]
+  },
+  "recoverable": {
+    "records": [
+      {
+        "id": "verified-cgpa",
+        "subject": "candidate",
+        "field": "cgpa",
+        "value": 8.47,
+        "version": "v1",
+        "source_ref": "synthetic:demo",
+        "observed_at": "2026-01-01T00:00:00Z",
+        "state": "verified"
+      }
+    ]
+  }
+}
