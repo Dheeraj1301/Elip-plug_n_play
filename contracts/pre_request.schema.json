@@ -1,0 +1,305 @@
+{
+  "$defs": {
+    "Budget": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "default": 1000,
+          "exclusiveMinimum": 0,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "max_correction_calls": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Max Correction Calls",
+          "type": "integer"
+        },
+        "max_review_calls": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Max Review Calls",
+          "type": "integer"
+        },
+        "max_api_cost_usd": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Max Api Cost Usd",
+          "type": "number"
+        }
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "verified",
+            "outdated",
+            "conflicting",
+            "unknown"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "field",
+        "value",
+        "version",
+        "source_ref",
+        "observed_at",
+        "state"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "EvidenceGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "records": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Records",
+          "type": "array"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/$defs/EvidenceLink"
+          },
+          "title": "Links",
+          "type": "array"
+        }
+      },
+      "title": "EvidenceGraph",
+      "type": "object"
+    },
+    "EvidenceLink": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "supports",
+            "contradicts",
+            "supersedes",
+            "derived_from"
+          ],
+          "title": "Relation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "relation"
+      ],
+      "title": "EvidenceLink",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "hard",
+            "soft",
+            "exception",
+            "exclusion",
+            "mandatory"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "criteria": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Criteria",
+          "type": "object"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "criteria",
+        "source_ref"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "user_query": {
+      "title": "User Query",
+      "type": "string"
+    },
+    "candidate_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Candidate Id"
+    },
+    "resume_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resume Version"
+    },
+    "evidence": {
+      "$ref": "#/$defs/EvidenceGraph"
+    },
+    "preferences": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Preferences",
+      "type": "array"
+    },
+    "job_metadata": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Job Metadata"
+    },
+    "job_description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Job Description"
+    },
+    "evidence_references": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence References",
+      "type": "array"
+    },
+    "application_records": {
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Application Records",
+      "type": "array"
+    },
+    "allowed_fallback_capabilities": {
+      "items": {
+        "enum": [
+          "lookup",
+          "correct",
+          "review"
+        ],
+        "type": "string"
+      },
+      "title": "Allowed Fallback Capabilities",
+      "type": "array"
+    },
+    "budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "external_model_consent": {
+      "default": false,
+      "title": "External Model Consent",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "request_id",
+    "user_query"
+  ],
+  "title": "PreRequest",
+  "type": "object"
+}

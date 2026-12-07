@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "hard",
+            "soft",
+            "exception",
+            "exclusion",
+            "mandatory"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "criteria": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Criteria",
+          "type": "object"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "criteria",
+        "source_ref"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "normalized_query": {
+      "title": "Normalized Query",
+      "type": "string"
+    },
+    "applicable_checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Applicable Checks",
+      "type": "array"
+    },
+    "required_evidence_keys": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Evidence Keys",
+      "type": "array"
+    },
+    "ambiguities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Ambiguities",
+      "type": "array"
+    },
+    "applicable_constraints": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Applicable Constraints",
+      "type": "array"
+    }
+  },
+  "required": [
+    "request_id",
+    "normalized_query",
+    "applicable_checks",
+    "required_evidence_keys"
+  ],
+  "title": "PreResult",
+  "type": "object"
+}

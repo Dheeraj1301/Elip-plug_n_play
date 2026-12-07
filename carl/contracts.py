@@ -1,9 +1,8 @@
 """Versioned boundary and evidence graph contracts."""
 
-from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 
 class Contract(BaseModel):
@@ -17,7 +16,7 @@ class Evidence(Contract):
     value: JsonValue
     version: str
     source_ref: str
-    observed_at: datetime
+    observed_at: AwareDatetime
     state: Literal["verified", "outdated", "conflicting", "unknown"]
 
 
@@ -36,10 +35,36 @@ class EvidenceGraph(Contract):
         ids = {record.id for record in self.records}
         if len(ids) != len(self.records):
             raise ValueError("evidence IDs must be unique")
+        supersedes: dict[str, list[str]] = {}
         for link in self.links:
             if link.source not in ids or link.target not in ids:
                 raise ValueError("evidence links must reference existing records")
+            if link.source == link.target:
+                raise ValueError("evidence links must not reference themselves")
+            if link.relation == "supersedes":
+                supersedes.setdefault(link.source, []).append(link.target)
+        _reject_cycles(supersedes)
         return self
+
+
+def _reject_cycles(edges: dict[str, list[str]]) -> None:
+    done: set[str] = set()
+    for start in edges:
+        path: set[str] = set()
+        stack = [(start, iter(edges.get(start, [])))]
+        path.add(start)
+        while stack:
+            node, children = stack[-1]
+            child = next(children, None)
+            if child is None:
+                stack.pop()
+                path.discard(node)
+                done.add(node)
+            elif child in path:
+                raise ValueError("supersedes links must not form a cycle")
+            elif child not in done:
+                path.add(child)
+                stack.append((child, iter(edges.get(child, []))))
 
 
 class Budget(Contract):
@@ -124,3 +149,17 @@ class PostResult(Contract):
     token_usage: TokenUsage | None = None
     estimated_api_cost_usd: float | None = Field(default=None, ge=0)
     execution_duration_ms: float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validate_status_consistency(self):
+        if self.status == "PASS":
+            if self.final_response != self.original_response:
+                raise ValueError("PASS must preserve the original response")
+            if self.issues or self.unresolved:
+                raise ValueError("PASS must not carry issues or unresolved findings")
+        if self.status == "CORRECTED":
+            if self.final_response == self.original_response:
+                raise ValueError("CORRECTED requires a changed final response")
+            if not self.corrective_actions:
+                raise ValueError("CORRECTED requires at least one corrective action")
+        return self

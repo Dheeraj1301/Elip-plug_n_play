@@ -1,25 +1,178 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/carl/result-v0.schema.json",
-  "title": "CARL preliminary result",
-  "type": "object",
-  "required": ["schema_version", "request_id", "original_response", "final_response", "validation_status", "checks_performed"],
-  "properties": {
-    "schema_version": {"const": "0.1-draft"},
-    "request_id": {"type": "string"},
-    "original_response": {"type": "string"},
-    "final_response": {"type": "string"},
-    "validation_status": {"enum": ["PASS", "CORRECTED", "PARTIALLY_VERIFIED", "NEEDS_EVIDENCE", "NEEDS_CLARIFICATION", "FAILED"]},
-    "checks_performed": {"type": "array", "items": {"type": "string"}},
-    "detected_issues": {"type": "array", "items": {"type": "object"}},
-    "corrective_actions": {"type": "array", "items": {"type": "object"}},
-    "unresolved_issues": {"type": "array", "items": {"type": "object"}},
-    "fallback_path": {"type": "array", "items": {"type": "string"}},
-    "llm_calls": {"type": "integer", "minimum": 0},
-    "token_usage": {"type": ["object", "null"]},
-    "estimated_api_cost_usd": {"type": "number", "minimum": 0},
-    "execution_duration_ms": {"type": "number", "minimum": 0},
-    "evidence_provenance": {"type": "array", "items": {"type": "object"}}
+  "$defs": {
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "missing_evidence_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Evidence Keys",
+          "type": "array"
+        }
+      },
+      "required": [
+        "check_id",
+        "reason"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "TokenUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": {
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "title": "TokenUsage",
+      "type": "object"
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "original_response": {
+      "title": "Original Response",
+      "type": "string"
+    },
+    "final_response": {
+      "title": "Final Response",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "CORRECTED",
+        "PARTIALLY_VERIFIED",
+        "NEEDS_EVIDENCE",
+        "NEEDS_CLARIFICATION",
+        "FAILED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "checks_performed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Checks Performed",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "unresolved": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Unresolved",
+      "type": "array"
+    },
+    "corrective_actions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Corrective Actions",
+      "type": "array"
+    },
+    "fallback_path": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Fallback Path",
+      "type": "array"
+    },
+    "evidence_provenance": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Evidence Provenance",
+      "type": "object"
+    },
+    "llm_calls": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Llm Calls",
+      "type": "integer"
+    },
+    "token_usage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TokenUsage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "estimated_api_cost_usd": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Estimated Api Cost Usd"
+    },
+    "execution_duration_ms": {
+      "minimum": 0,
+      "title": "Execution Duration Ms",
+      "type": "number"
+    }
+  },
+  "required": [
+    "request_id",
+    "original_response",
+    "final_response",
+    "status",
+    "checks_performed",
+    "execution_duration_ms"
+  ],
+  "title": "PostResult",
+  "type": "object"
 }

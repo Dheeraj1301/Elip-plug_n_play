@@ -9,3 +9,4 @@ private_data/
 *.png
 *.jpg
 *.jpeg
+*.egg-info/
