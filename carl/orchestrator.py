@@ -61,8 +61,10 @@ def _scalar_correction(request: PostRequest, result: PostResult):
     if not records or type(records[0].value) not in (int, float):
         return None
     value = records[0].value
+    # Keep the answer's number style: 2026.0 evidence must not print as "2026.0" in place of "2025".
+    text = str(int(value)) if isinstance(value, float) and value.is_integer() and "." not in answer[start:end] else str(value)
     return request.model_copy(update={
-        "original_response": answer[:start] + str(value) + answer[end:],
+        "original_response": answer[:start] + text + answer[end:],
         "claims": [claim.model_copy(update={"value": value})],
     })
 

@@ -10,7 +10,7 @@ from .contracts import Evidence, Finding, PostRequest, PostResult, Rule
 
 Truth = Literal["satisfied", "violated", "unknown"]
 CITY_ALIASES = {"bangalore": "bengaluru", "gurgaon": "gurugram"}
-_CGPA_TEN_SCALE = re.compile(r"(10(?:\.0+)?|[0-9](?:\.[0-9]+)?)\s*/\s*10")
+_CGPA_TEN_SCALE = re.compile(r"(10(?:\.0+)?|[0-9](?:\.[0-9]+)?)\s*/\s*10(?:\.0+)?")
 
 
 def _equal(left, right, field=None):

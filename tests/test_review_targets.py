@@ -82,3 +82,25 @@ def test_wrong_claim_in_scale_notation_is_still_a_contradiction(claimed):
     result = validate(_req(f"Your CGPA is {claimed}.", [Claim(id="cgpa", subject="cand-R", field="cgpa", value=claimed)],
                            [("cgpa", 8.3)]))
     assert [f.check_id for f in result.issues] == ["claim.cgpa"]
+
+
+# --- Review of fd27c77 ------------------------------------------------------------------------
+
+def test_integral_float_evidence_keeps_the_answers_number_style():
+    # Evidence from spreadsheets often stores years as 2026.0; the correction must not print "2026.0".
+    result = run(_req("You are expected to graduate in 2025.",
+                      [Claim(id="grad", subject="cand-R", field="graduation_year", value=2025)],
+                      [("graduation_year", 2026.0)]))
+    assert result.final_response == "You are expected to graduate in 2026."
+
+
+def test_decimal_answer_keeps_decimal_style():
+    result = run(_req("8.0", [Claim(id="cgpa", subject="cand-R", field="cgpa", value=8.0)], [("cgpa", 9.0)]))
+    assert result.final_response == "9.0"
+
+
+@pytest.mark.parametrize("claimed", ["7.9/10.0", "7.9 / 10.00"])
+def test_ten_point_denominator_with_decimals_passes(claimed):
+    result = validate(_req(f"Your CGPA is {claimed}.", [Claim(id="cgpa", subject="cand-R", field="cgpa", value=claimed)],
+                           [("cgpa", 7.9)]))
+    assert result.status == "PASS"
