@@ -1,0 +1,135 @@
+"""Deterministic checks for structured claims and explicitly supplied rules."""
+
+from collections import defaultdict
+from time import perf_counter
+from typing import Literal
+
+from .contracts import Evidence, Finding, PostRequest, PostResult, Rule
+
+Truth = Literal["satisfied", "violated", "unknown"]
+
+
+def _equal(left, right):
+    # JSON booleans must never compare equal to numeric evidence.
+    if isinstance(left, str) and isinstance(right, str):
+        return left.strip().casefold() == right.strip().casefold()
+    if isinstance(left, (list, dict)) or isinstance(right, (list, dict)):
+        return False  # The initial predicates support scalar values only.
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    return left == right
+
+
+def _resolvable(records):
+    if any(record.state == "conflicting" for record in records):
+        return []
+    verified = [record for record in records if record.state == "verified"
+                and record.value is not None and not isinstance(record.value, (list, dict))]
+    if verified and all(_equal(record.value, verified[0].value) for record in verified):
+        return verified
+    return []
+
+
+def _predicates(criteria, subject, index):
+    """Conjunctive scalar predicates with three-valued logic."""
+    if not criteria:
+        return "unknown", [], []
+    ids, missing = [], []
+    mismatch = False
+    for field, expected in sorted(criteria.items()):
+        records = index.get((subject, field), [])
+        ids.extend(record.id for record in records)
+        resolved = _resolvable(records)
+        if not resolved or expected is None or isinstance(expected, (list, dict)):
+            missing.append(f"{subject}.{field}")
+        elif not _equal(resolved[0].value, expected):
+            mismatch = True
+    return ("violated" if mismatch else "unknown" if missing else "satisfied"), ids, missing
+
+
+def _rule(rule: Rule, candidate, job, index):
+    criteria = rule.criteria
+    if rule.kind == "exception":
+        trigger, requires = criteria.get("when"), criteria.get("requires")
+        if not isinstance(trigger, dict) or not isinstance(requires, dict):
+            return "unknown", [], []
+        state, ids, missing = _predicates(trigger, job, index)
+        if state != "satisfied":
+            return ("satisfied" if state == "violated" else "unknown"), ids, missing
+        outcome, extra_ids, extra_missing = _predicates(requires, job, index)
+        return outcome, ids + extra_ids, missing + extra_missing
+    subject = candidate if rule.kind == "mandatory" else job
+    if subject is None:
+        return "unknown", [], ["candidate_id"]
+    state, ids, missing = _predicates(criteria, subject, index)
+    if rule.kind == "exclusion" and state != "unknown":
+        state = "violated" if state == "satisfied" else "satisfied"
+    return state, ids, missing
+
+
+def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
+    """Check supplied evidence and keep the response text available for review."""
+    start = perf_counter()
+    index: dict[tuple[str, str], list[Evidence]] = defaultdict(list)
+    for record in request.evidence.records:
+        if record.subject == request.candidate_id and request.resume_version is not None:
+            if record.version != request.resume_version:
+                continue
+        index[record.subject, record.field].append(record)
+
+    checks, issues, unresolved = [], [], []
+    mandatory: list[Truth] = []
+    for rule in request.preferences:
+        check_id = f"{'eligibility' if rule.kind == 'mandatory' else 'preference'}.{rule.id}"
+        checks.append(check_id)
+        if job_id is None and rule.kind != "mandatory":
+            state, ids, missing = "unknown", [], ["job_id"]
+        else:
+            state, ids, missing = _rule(rule, request.candidate_id, job_id, index)
+        if rule.kind == "mandatory":
+            mandatory.append(state)
+        if state == "unknown":
+            unresolved.append(Finding(check_id=check_id, reason="Rule cannot be verified", evidence_ids=ids, missing_evidence_keys=missing))
+        elif state == "violated":
+            issues.append(Finding(check_id=check_id, reason="Soft preference differs" if rule.kind == "soft" else "Rule violated", evidence_ids=ids))
+
+    for claim in request.claims:
+        check_id = f"claim.{claim.id}"
+        checks.append(check_id)
+        if claim.field == "eligible" and claim.value is True:
+            relevant = [f for f in issues + unresolved if f.check_id.startswith("eligibility.")]
+            finding = Finding(check_id=check_id, reason="Eligibility assertion lacks support",
+                              evidence_ids=sorted({i for f in relevant for i in f.evidence_ids}),
+                              missing_evidence_keys=sorted({k for f in relevant for k in f.missing_evidence_keys}))
+            if claim.subject == job_id and "violated" in mandatory:
+                issues.append(finding)
+            elif claim.subject != job_id or not mandatory or "unknown" in mandatory:
+                unresolved.append(finding)
+            continue
+        records = index.get((claim.subject, claim.field), [])
+        resolved = _resolvable(records)
+        ids = [record.id for record in records]
+        if not resolved or claim.value is None or isinstance(claim.value, (list, dict)):
+            unresolved.append(Finding(check_id=check_id, reason="Evidence missing, outdated, conflicting or unsupported",
+                                      evidence_ids=ids, missing_evidence_keys=[f"{claim.subject}.{claim.field}"]))
+        elif not _equal(resolved[0].value, claim.value):
+            issues.append(Finding(check_id=check_id, reason="Claim contradicts verified evidence",
+                                  evidence_ids=[record.id for record in resolved]))
+
+    if not checks:
+        unresolved.append(Finding(check_id="coverage", reason="No structured claims or rules supplied"))
+    flagged = {f.check_id for f in issues + unresolved}
+    if issues:
+        status = "PARTIALLY_VERIFIED"
+    elif unresolved:
+        status = "PARTIALLY_VERIFIED" if set(checks) - flagged else "NEEDS_EVIDENCE"
+    else:
+        status = "PASS"
+    cited = {i for finding in issues + unresolved for i in finding.evidence_ids}
+    return PostResult(
+        request_id=request.request_id, original_response=request.original_response,
+        final_response=request.original_response, status=status, checks_performed=checks,
+        issues=issues, unresolved=issues + unresolved, fallback_path=["deterministic_validation"],
+        evidence_provenance={record.id: record.source_ref for record in request.evidence.records if record.id in cited},
+        estimated_api_cost_usd=0, execution_duration_ms=(perf_counter() - start) * 1000,
+    )

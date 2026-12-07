@@ -33,3 +33,5 @@ Replay identical frozen inputs for baseline, deterministic, and adaptive variant
 Exit gate: results are reproducible and distinguish captured behavior from synthetic or injected cases.
 
 Phases 6–8 and M06/M07 require separate approval. Phase 6 also requires verified pricing and explicit authorization for paid calls.
+
+After the integration demo, evaluate Docker packaging and separate Codex and Claude Code plugin adapters around the same CARL library. The user plans to finish Docker verification on their Docker-enabled system.

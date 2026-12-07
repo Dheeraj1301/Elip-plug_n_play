@@ -1,6 +1,6 @@
 # CARL — Career Agent Reliability Layer
 
-CARL is a proposed, architecture-agnostic validation and adaptive fallback layer for AI-powered career assistants. This repository currently contains **Phase 0 only**: scope analysis, preliminary integration contracts, evidence formats, acceptance criteria, and a minimal implementation plan.
+CARL is an architecture-agnostic validation and adaptive fallback layer for AI-powered career assistants. The Phase 2 checkpoint supports deterministic validation through `carl.validators.validate`.
 
 The Phase 1 checkpoint adds v1 Python contracts and evidence graph types. Run contract checks with `python -m pytest`. See [project memory](docs/PROJECT_MEMORY.md) for the repository index and retrieval plan.
 
@@ -14,6 +14,6 @@ The Phase 1 checkpoint adds v1 Python contracts and evidence graph types. Run co
 
 ## Review gate
 
-Phase 1 must not begin until the owner approves this Phase 0 scope and supplies or explicitly waives the missing evidence listed in the report.
+Phase 2 accepts host-supplied structured claims and verified evidence. Set `job_id` for job rules. Rules currently use scalar equality with conjunctive criteria. Conditional exceptions use `when` and `requires` maps. Conflicting verified records remain unresolved. The validator reports findings and keeps the original response available. Response correction, targeted recovery, prose extraction and real-data replay remain pending.
 
 API expenditure to date: **USD 0.00**.
