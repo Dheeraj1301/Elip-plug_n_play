@@ -125,7 +125,6 @@ def test_duplicate_claim_and_rule_ids_are_rejected():
         _req(rules=[rule, rule])
 
 
-@pytest.mark.xfail(reason="OPEN: soft-preference mismatch is reported as an issue even when an exception permits the job", strict=True)
 def test_spec_example_gurugram_exception_is_not_flagged():
     rules = [Rule(id="pref", kind="soft", criteria={"city": "Bengaluru"}, source_ref="s"),
              Rule(id="ggn", kind="exception", criteria={"when": {"city": "Gurugram"}, "requires": {"production_agents": True}}, source_ref="s")]
@@ -133,7 +132,6 @@ def test_spec_example_gurugram_exception_is_not_flagged():
     assert result.issues == []
 
 
-@pytest.mark.xfail(reason="OPEN: no city alias policy; Bengaluru vs Bangalore is reported as a contradiction", strict=True)
 def test_city_aliases_are_not_contradictions():
     result = validate(_req([Claim(id="loc", subject="job", field="city", value="Bengaluru")], [_rec("e", "job", "city", "Bangalore")]))
     assert result.status == "PASS"

@@ -8,12 +8,16 @@ from typing import Literal
 from .contracts import Evidence, Finding, PostRequest, PostResult, Rule
 
 Truth = Literal["satisfied", "violated", "unknown"]
+CITY_ALIASES = {"bangalore": "bengaluru", "gurgaon": "gurugram"}
 
 
-def _equal(left, right):
+def _equal(left, right, field=None):
     # JSON booleans must never compare equal to numeric evidence.
     if isinstance(left, str) and isinstance(right, str):
-        return left.strip().casefold() == right.strip().casefold()
+        left, right = left.strip().casefold(), right.strip().casefold()
+        if field in {"city", "location"}:
+            return CITY_ALIASES.get(left, left) == CITY_ALIASES.get(right, right)
+        return left == right
     if isinstance(left, (list, dict)) or isinstance(right, (list, dict)):
         return False  # The initial predicates support scalar values only.
     if isinstance(left, bool) or isinstance(right, bool):
@@ -42,7 +46,7 @@ def _resolvable(records):
         return []
     verified = [record for record in records if record.state == "verified"
                 and record.value is not None and not isinstance(record.value, (list, dict))]
-    if verified and all(_equal(record.value, verified[0].value) for record in verified):
+    if verified and all(_equal(record.value, verified[0].value, record.field) for record in verified):
         return verified
     return []
 
@@ -59,7 +63,7 @@ def _predicates(criteria, subject, index):
         resolved = _resolvable(records)
         if not resolved or expected is None or isinstance(expected, (list, dict)):
             missing.append(f"{subject}.{field}")
-        elif not _equal(resolved[0].value, expected):
+        elif not _equal(resolved[0].value, expected, field):
             mismatch = True
     return ("violated" if mismatch else "unknown" if missing else "satisfied"), ids, missing
 
@@ -96,6 +100,16 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
 
     checks, issues, unresolved = [], [], []
     mandatory: list[Truth] = []
+    permitted_preference_fields: set[frozenset[str]] = set()
+    if job_id is not None:
+        for rule in request.preferences:
+            if rule.kind != "exception":
+                continue
+            trigger, requirements = rule.criteria.get("when"), rule.criteria.get("requires")
+            if (isinstance(trigger, dict) and isinstance(requirements, dict)
+                    and _predicates(trigger, job_id, index)[0] == "satisfied"
+                    and _predicates(requirements, job_id, index)[0] == "satisfied"):
+                permitted_preference_fields.add(frozenset(trigger))
     for rule in request.preferences:
         check_id = f"{'eligibility' if rule.kind == 'mandatory' else 'preference'}.{rule.id}"
         checks.append(check_id)
@@ -107,7 +121,9 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
             mandatory.append(state)
         if state == "unknown":
             unresolved.append(Finding(check_id=check_id, reason="Rule cannot be verified", evidence_ids=ids, missing_evidence_keys=missing))
-        elif state == "violated":
+        elif state == "violated" and not (
+            rule.kind == "soft" and frozenset(rule.criteria) in permitted_preference_fields
+        ):
             issues.append(Finding(check_id=check_id, reason="Soft preference differs" if rule.kind == "soft" else "Rule violated", evidence_ids=ids))
 
     for claim in request.claims:
@@ -129,7 +145,7 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
         if not resolved or claim.value is None or isinstance(claim.value, (list, dict)):
             unresolved.append(Finding(check_id=check_id, reason="Evidence missing, outdated, conflicting or unsupported",
                                       evidence_ids=ids, missing_evidence_keys=[f"{claim.subject}.{claim.field}"]))
-        elif not _equal(resolved[0].value, claim.value):
+        elif not _equal(resolved[0].value, claim.value, claim.field):
             issues.append(Finding(check_id=check_id, reason="Claim contradicts verified evidence",
                                   evidence_ids=[record.id for record in resolved]))
 

@@ -18,4 +18,4 @@ Four fixtures cover a correct numeric answer, two erroneous standalone numeric a
 
 The correct control stayed unchanged and the prose case retained its unresolved finding. The run made zero model calls and cost $0.00. These fixtures are development checks with no basis for statistical inference about real cases. A captured replay and token comparison remain pending.
 
-Two inherited regression tests are expected failures: a permitted Gurugram exception can still generate a soft-preference issue, and Bengaluru/Bangalore aliases can be treated as contradictory. The synthetic smoke run does not exercise those cases.
+The regression suite also checks that a verified Gurugram exception can satisfy its corresponding soft location preference and that Bengaluru/Bangalore aliases compare equally in city fields. The synthetic smoke run covers candidate facts separately.
