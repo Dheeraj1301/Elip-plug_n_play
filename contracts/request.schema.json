@@ -175,6 +175,58 @@
       "type": "object"
     },
     "JsonValue": {},
+    "ResultCoverage": {
+      "additionalProperties": false,
+      "description": "Explicit host intent and the complete displayed item types, when available.",
+      "properties": {
+        "intent": {
+          "enum": [
+            "recommendations",
+            "application_history"
+          ],
+          "title": "Intent",
+          "type": "string"
+        },
+        "requested_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested Count"
+        },
+        "displayed_item_types": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "recommendation",
+                  "application",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Displayed Item Types"
+        }
+      },
+      "required": [
+        "intent"
+      ],
+      "title": "ResultCoverage",
+      "type": "object"
+    },
     "Rule": {
       "additionalProperties": false,
       "properties": {
@@ -340,6 +392,17 @@
       },
       "title": "Claims",
       "type": "array"
+    },
+    "result_coverage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResultCoverage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

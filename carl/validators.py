@@ -111,6 +111,25 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
         index[record.subject, record.field].append(record)
 
     checks, issues, unresolved = [], [], []
+    coverage = request.result_coverage
+    if coverage is not None:
+        observed = coverage.displayed_item_types
+        expected_type = "application" if coverage.intent == "application_history" else "recommendation"
+        if coverage.requested_count is not None:
+            check = "output.result_count"
+            checks.append(check)
+            if observed is None:
+                unresolved.append(Finding(check_id=check, reason="The complete displayed result list is unavailable"))
+            elif observed.count(expected_type) != coverage.requested_count:
+                issues.append(Finding(check_id=check, reason="The displayed count differs from the requested count"))
+        if coverage.intent == "application_history":
+            check = "output.application_history"
+            checks.append(check)
+            if observed is None:
+                unresolved.append(Finding(check_id=check, reason="The complete displayed result list is unavailable"))
+            elif "recommendation" in observed:
+                issues.append(Finding(check_id=check, reason="The application history contains job recommendations"))
+
     mandatory: list[Truth] = []
     permitted_preference_fields: set[frozenset[str]] = set()
     if job_id is not None:

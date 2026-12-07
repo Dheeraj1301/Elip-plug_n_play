@@ -128,9 +128,18 @@ class PreResult(Contract):
     applicable_constraints: list[Rule] = Field(default_factory=list)
 
 
+class ResultCoverage(Contract):
+    """Explicit host intent and the complete displayed item types, when available."""
+
+    intent: Literal["recommendations", "application_history"]
+    requested_count: int | None = Field(default=None, ge=0)
+    displayed_item_types: list[Literal["recommendation", "application", "other"]] | None = None
+
+
 class PostRequest(PreRequest):
     original_response: str
     claims: list[Claim] = Field(default_factory=list)
+    result_coverage: ResultCoverage | None = None
 
     @model_validator(mode="after")
     def validate_unique_claim_ids(self):

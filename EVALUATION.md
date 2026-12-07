@@ -31,3 +31,19 @@ Four fixtures cover a correct numeric answer, two erroneous standalone numeric a
 The correct control stayed unchanged and the prose case retained its unresolved finding. The run made zero model calls and cost $0.00. These fixtures are development checks with no basis for statistical inference about real cases. A captured replay and token comparison remain pending.
 
 The regression suite also checks that a verified Gurugram exception can satisfy its corresponding soft location preference and that Bengaluru/Bangalore aliases compare equally in city fields. The synthetic smoke run covers candidate facts separately.
+
+## Proposal-wide development simulation
+
+Run `python -m evaluation.replay evaluation/proposal_simulation_v1.jsonl`. Each case scores exact findings, result status, and final response. All 28 development cases matched, including 18 cases with findings and 10 clean controls. One expected correction was verified. No model calls were made.
+
+| Proposal area | Exact matches | Boundary exercised | Remaining limitation |
+|---|---:|---|---|
+| P01 Candidate consistency | 4/4 | Degree, scoped graduation correction, disputed evidence, project evidence recovery | Broader prose and resume ingestion |
+| P02 Intent and output count | 4/4 | Extra results, unrelated recommendations in application history, clean history, missing displayed list | Host supplies intent and complete displayed item types. CARL reports issues without editing cards or changing internal routing. |
+| P03 Conditional preferences | 4/4 | Allowed, denied and unverifiable exceptions, explicit exclusion | Host supplies confirmed rules and job evidence. |
+| P04 Freshness and verification | 4/4 | Verified, outdated and contradicted status, unverified employer URL | Freshness classification comes from the host. No live employer lookup. |
+| P05 Retrieval relevance | 4/4 | Structured production-agent match, contradiction, insufficient title, targeted evidence recovery | CARL checks returned claims. Search ranking and semantic interpretation of job descriptions remain outside this check. |
+| P09 Personalization | 4/4 | Candidate and job evidence for stated claims, missing support on either side, unsupported proficiency | No direct scoring of explanation quality or inference of candidate-job fit from prose. |
+| Combined | 4/4 | Clean combined output, four simultaneous findings, retrieval across subjects, contaminated application history and conflicting status | Each case tests host-visible evidence only. |
+
+These new scenarios are development tests authored with knowledge of the implementation. The previous frozen 32-case suite remains separate. Neither suite measures actual Elip performance.
