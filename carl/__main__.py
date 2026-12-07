@@ -27,12 +27,14 @@ def main() -> int:
     parser.add_argument("input", help="UTF-8 JSON file or '-' for standard input")
     args = parser.parse_args()
     try:
-        raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
+        # Decode explicitly: on Windows the default stdin encoding is the legacy code page.
+        raw = sys.stdin.buffer.read().decode("utf-8") if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
         envelope = SimulationRequest.model_validate_json(raw)
     except (OSError, UnicodeError, ValidationError):
         print("Could not read a valid CARL simulation request.", file=sys.stderr)
         return 2
-    print(simulate(envelope).model_dump_json(indent=2))
+    # Encode explicitly so non-ASCII text (e.g. "₹") cannot crash a cp1252 console or pipe.
+    sys.stdout.buffer.write((simulate(envelope).model_dump_json(indent=2) + "\n").encode("utf-8"))
     return 0
 
 

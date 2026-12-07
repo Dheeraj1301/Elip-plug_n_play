@@ -69,3 +69,20 @@ def test_flagging_the_wrong_check_is_not_a_true_positive():
     metrics = replay([wrong])["metrics"]["deterministic"]
     assert (metrics["tp"], metrics["fn"]) == (0, 1)
     assert metrics["missed_findings"] == 1 and metrics["unexpected_findings"] == 1
+
+
+@pytest.mark.parametrize("via_stdin", [False, True])
+def test_simulator_cli_round_trips_non_ascii_utf8(tmp_path, via_stdin):
+    # Review regression: on Windows the CLI crashed writing "₹" and rejected UTF-8 stdin.
+    root = Path(__file__).parents[1]
+    envelope = json.loads((root / "evaluation" / "demo_request.json").read_text(encoding="utf-8"))
+    envelope["request"]["user_query"] = "मेरा CGPA क्या है?"
+    envelope["request"]["original_response"] = "Offer: ₹12 LPA at Université de Montréal."
+    data = json.dumps(envelope, ensure_ascii=False).encode("utf-8")
+    path = tmp_path / "request.json"
+    path.write_bytes(data)
+    args = [sys.executable, "-m", "carl", "-" if via_stdin else str(path)]
+    env = {**__import__("os").environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    response = subprocess.run(args, cwd=root, input=data if via_stdin else None, capture_output=True, env=env)
+    assert response.returncode == 0, response.stderr.decode("utf-8", "replace")
+    assert json.loads(response.stdout.decode("utf-8"))["original_response"] == envelope["request"]["original_response"]
