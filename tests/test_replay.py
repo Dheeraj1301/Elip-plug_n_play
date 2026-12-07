@@ -86,3 +86,15 @@ def test_simulator_cli_round_trips_non_ascii_utf8(tmp_path, via_stdin):
     response = subprocess.run(args, cwd=root, input=data if via_stdin else None, capture_output=True, env=env)
     assert response.returncode == 0, response.stderr.decode("utf-8", "replace")
     assert json.loads(response.stdout.decode("utf-8"))["original_response"] == envelope["request"]["original_response"]
+
+
+def test_deterministic_and_adaptive_variants_see_the_same_extracted_claims():
+    # Review regression: only run() extracted "Your CGPA is 7.8." into a claim, so the
+    # deterministic variant missed it and the adaptive variant got credit for extraction.
+    case = load_cases()[1]
+    request = case.request.model_validate({**case.request.model_dump(), "original_response": "Your CGPA is 7.8.",
+                                           "claims": []})
+    claimless = ReplayCase.model_validate({**case.model_dump(), "case_id": "X1", "request": request.model_dump(),
+                                           "expected_findings": ["claim.cgpa"], "accepted_final_responses": []})
+    metrics = replay([claimless])["metrics"]
+    assert metrics["deterministic"]["tp"] == metrics["adaptive"]["tp"] == 1

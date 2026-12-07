@@ -9,6 +9,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from carl.adapters import extract_standalone_candidate_claim
 from carl.contracts import Contract, EvidenceGraph, PostRequest
 from carl.orchestrator import run
 from carl.recovery import LocalEvidenceProvider
@@ -39,9 +40,13 @@ def replay(cases: list[ReplayCase]) -> dict:
     rows = []
     for case in cases:
         provider = LocalEvidenceProvider(case.recoverable)
+        # run() extracts standalone claims before validating; give the deterministic
+        # variant the same claims so the comparison isolates the fallback stages.
+        extracted = extract_standalone_candidate_claim(case.request)
+        deterministic_input = case.request.model_copy(update={"claims": [extracted]}) if extracted else case.request
         variants = {
             "baseline": None,
-            "deterministic": validate(case.request, job_id=case.job_id),
+            "deterministic": validate(deterministic_input, job_id=case.job_id),
             "adaptive": run(case.request, job_id=case.job_id, provider=provider),
         }
         verified_sources = {
