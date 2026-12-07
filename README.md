@@ -19,7 +19,7 @@ The Phase 1 checkpoint adds v1 Python contracts and evidence graph types. Run co
 
 Supply structured claims and verified evidence. Set `job_id` for job rules. Rules use scalar equality with conjunctive criteria, and conditional exceptions use `when` and `requires` maps. Conflicting verified records remain unresolved.
 
-Enable the `lookup` capability and pass a local evidence provider to permit one recovery batch. Enable `correct` to permit correction of a standalone numeric answer representing one independent claim. CARL revalidates every proposed correction. Hosts should inspect unresolved findings before displaying the returned response. The time budget is checked between stages. Synchronous custom providers must enforce their own I/O timeouts.
+Enable the `lookup` capability and pass a local evidence provider to permit one recovery batch. Enable `correct` to permit correction of a standalone numeric answer or a supported single-claim CGPA or graduation sentence. CARL revalidates every proposed correction. Hosts should inspect unresolved findings before displaying the returned response. The time budget is checked between stages. Synchronous custom providers must enforce their own I/O timeouts. Bare `cgpa` values are compared to explicit `/10` notation on the same scale. Hosts with a different grading scale should supply scale-specific evidence and avoid ambiguous bare values.
 
 Use `carl.adapters.preprocess` for advisory request normalization and rule planning. When the host supplies no claims, the orchestrator can check standalone CGPA and graduation-year sentences. Broader prose extraction, model-assisted correction and real-data replay remain pending.
 

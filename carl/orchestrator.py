@@ -2,7 +2,7 @@
 
 from time import perf_counter
 
-from .adapters import extract_standalone_candidate_claim
+from .adapters import extract_standalone_candidate_claim, numeric_sentence_span
 
 from .contracts import EvidenceGraph, PostRequest, PostResult
 from .recovery import EvidenceKey, EvidenceProvider, recover
@@ -36,21 +36,33 @@ def _merge(existing: EvidenceGraph, recovered: EvidenceGraph) -> EvidenceGraph:
 
 def _scalar_correction(request: PostRequest, result: PostResult):
     # Free prose may contain conclusions that depend on the wrong value.
-    # Only an entire numeric answer with one independent claim is safe here.
+    # Rewrite only an independent claim in a bare answer or supported sentence.
     if request.preferences or len(request.claims) != 1 or len(result.issues) != 1:
         return None
     claim = request.claims[0]
     issue = result.issues[0]
     if (claim.depends_on or type(claim.value) not in (int, float)
-            or request.original_response.strip() != str(claim.value)
             or issue.check_id != f"claim.{claim.id}"):
         return None
+    answer = request.original_response
+    if answer.strip() == str(claim.value):
+        start = len(answer) - len(answer.lstrip())
+        end = start + len(str(claim.value))
+    else:
+        if claim.subject != request.candidate_id:
+            return None
+        span = numeric_sentence_span(claim.field, answer)
+        if span is None:
+            return None
+        start, end = span
+        if float(answer[start:end]) != claim.value:
+            return None
     records = _resolvable([record for record in request.evidence.records if record.id in issue.evidence_ids])
     if not records or type(records[0].value) not in (int, float):
         return None
     value = records[0].value
     return request.model_copy(update={
-        "original_response": request.original_response.replace(str(claim.value), str(value), 1),
+        "original_response": answer[:start] + str(value) + answer[end:],
         "claims": [claim.model_copy(update={"value": value})],
     })
 
@@ -107,7 +119,7 @@ def run(
             return finish(
                 checked, "corrected", status="CORRECTED", issues=result.issues,
                 evidence_provenance=result.evidence_provenance,
-                corrective_actions=["Replaced a standalone numeric answer with verified evidence"],
+                corrective_actions=["Replaced the independent numeric value with verified evidence"],
             )
 
     return finish(result, "timeout" if elapsed_ms() >= request.budget.timeout_ms else "safe_termination")

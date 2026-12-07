@@ -31,7 +31,6 @@ def _req(response, claims, records, caps=("lookup", "correct")):
 
 # --- Class 1: targeted correction of a numeric fact in prose ------------------------------
 
-@pytest.mark.xfail(reason="OPEN (spec §9): numeric fact in prose is detected but not corrected", strict=True)
 def test_unambiguous_numeric_fact_in_prose_is_corrected():
     result = run(_req("You are expected to graduate in 2025.",
                       [Claim(id="grad", subject="cand-R", field="graduation_year", value=2025)],
@@ -71,7 +70,6 @@ def test_prose_is_not_corrected_without_the_correct_capability():
 
 # --- Class 2: scale notation ----------------------------------------------------------------
 
-@pytest.mark.xfail(reason="OPEN: '7.9/10' is reported as contradicting verified 7.9", strict=True)
 @pytest.mark.parametrize("claimed", ["7.9/10", "7.9 / 10"])
 def test_correct_claim_in_scale_notation_passes(claimed):
     result = validate(_req(f"Your CGPA is {claimed}.", [Claim(id="cgpa", subject="cand-R", field="cgpa", value=claimed)],

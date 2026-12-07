@@ -1,6 +1,7 @@
 """Deterministic checks for structured claims and explicitly supplied rules."""
 
 import math
+import re
 from collections import defaultdict
 from time import perf_counter
 from typing import Literal
@@ -9,10 +10,13 @@ from .contracts import Evidence, Finding, PostRequest, PostResult, Rule
 
 Truth = Literal["satisfied", "violated", "unknown"]
 CITY_ALIASES = {"bangalore": "bengaluru", "gurgaon": "gurugram"}
+_CGPA_TEN_SCALE = re.compile(r"(10(?:\.0+)?|[0-9](?:\.[0-9]+)?)\s*/\s*10")
 
 
 def _equal(left, right, field=None):
     # JSON booleans must never compare equal to numeric evidence.
+    if field == "cgpa":
+        left, right = _cgpa_value(left), _cgpa_value(right)
     if isinstance(left, str) and isinstance(right, str):
         left, right = left.strip().casefold(), right.strip().casefold()
         if field in {"city", "location"}:
@@ -27,6 +31,14 @@ def _equal(left, right, field=None):
         left, right = _number(left), _number(right)
         return left is not None and left == right
     return left == right
+
+
+def _cgpa_value(value):
+    if isinstance(value, str):
+        match = _CGPA_TEN_SCALE.fullmatch(value.strip())
+        if match:
+            return float(match[1])
+    return value
 
 
 def _number(value):

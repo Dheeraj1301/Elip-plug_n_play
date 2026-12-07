@@ -23,7 +23,7 @@ def test_supported_prose_is_checked_but_dependent_prose_abstains():
                           allowed_fallback_capabilities=["correct"])
     result = run(request)
     assert result.issues[0].check_id == "claim.cgpa"
-    assert result.final_response == request.original_response
+    assert result.final_response == "Your CGPA is 8.47."
     complex_answer = request.model_copy(update={"original_response": "Your CGPA is 7.8, so you qualify."})
     assert run(complex_answer).status == "NEEDS_EVIDENCE"
     assert run(request.model_copy(update={"original_response": "Your CGPA is 8.47."})).status == "PASS"

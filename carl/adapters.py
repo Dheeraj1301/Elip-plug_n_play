@@ -9,9 +9,23 @@ _CGPA = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 _GRADUATION = re.compile(
-    r"(?:You graduate in|The candidate graduates in|Graduation year:)\s*((?:19|20|21)[0-9]{2})\.?",
+    r"(?:You graduate in|You are expected to graduate in|The candidate graduates in|Graduation year:)\s*((?:19|20|21)[0-9]{2})\.?",
     re.IGNORECASE | re.ASCII,
 )
+_NUMERIC_SENTENCES = {"cgpa": (_CGPA, float), "graduation_year": (_GRADUATION, int)}
+
+
+def numeric_sentence_span(field: str, answer: str) -> tuple[int, int] | None:
+    """Locate a number only when the entire answer matches a supported sentence."""
+    spec = _NUMERIC_SENTENCES.get(field)
+    if spec is None or len(answer) > 160:
+        return None
+    stripped = answer.strip()
+    match = spec[0].fullmatch(stripped)
+    if match is None:
+        return None
+    offset = len(answer) - len(answer.lstrip())
+    return match.start(1) + offset, match.end(1) + offset
 
 
 def preprocess(request: PreRequest) -> PreResult:
@@ -43,12 +57,10 @@ def extract_standalone_candidate_claim(request: PostRequest) -> Claim | None:
     """Extract a supported whole-answer claim when the host supplied no claims."""
     if request.claims or request.candidate_id is None or len(request.original_response) > 160:
         return None
-    answer = request.original_response.strip()
-    for field, pattern, parse in (
-        ("cgpa", _CGPA, float),
-        ("graduation_year", _GRADUATION, int),
-    ):
-        match = pattern.fullmatch(answer)
-        if match:
-            return Claim(id=field, subject=request.candidate_id, field=field, value=parse(match[1]))
+    for field, (_, parse) in _NUMERIC_SENTENCES.items():
+        span = numeric_sentence_span(field, request.original_response)
+        if span:
+            start, end = span
+            return Claim(id=field, subject=request.candidate_id, field=field,
+                         value=parse(request.original_response[start:end]))
     return None
