@@ -77,9 +77,13 @@ def replay(cases: list[ReplayCase]) -> dict:
         selected = [row for row in rows if row["variant"] == variant]
         matrix = Counter()
         for row in selected:
-            expected, observed = bool(row["expected"]), bool(row["observed"])
-            matrix[{(True, True): "tp", (True, False): "fn",
-                    (False, True): "fp", (False, False): "tn"}[expected, observed]] += 1
+            expected, observed = set(row["expected"]), set(row["observed"])
+            # A positive case is detected only when every expected finding is
+            # observed; flagging an unrelated check must not count as a hit.
+            if expected:
+                matrix["tp" if expected <= observed else "fn"] += 1
+            else:
+                matrix["fp" if observed else "tn"] += 1
         times = sorted(row["latency_ms"] for row in selected)
         tokens = [row["token_usage"] for row in selected if row["token_usage"] is not None]
         correctable = sum(row["correctable"] for row in selected)

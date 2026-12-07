@@ -4,7 +4,7 @@ From the repository root, run `python -m evaluation.replay evaluation/synthetic_
 
 Use one evidence class and dataset split per run. Each JSONL line names its source artifact, initial response, request evidence, recoverable evidence, expected finding identifiers, and accepted final answers if available. Include correct controls. Freeze held-out cases and their labels before opening them for evaluation.
 
-Detection is scored per case, with separate missed and unexpected finding counts to expose mismatches within a case. A positive finding can be a factual issue or an unresolved verification need. Citation validity checks that the cited ID and provenance match the supplied evidence. It does not establish that a source is authoritative. Exact accepted answers score corrections. Unscored changes require manual review for newly introduced errors. Undefined rates are emitted as JSON null.
+Detection is scored per case: a case with expected findings is a true positive only when every expected finding is observed, so flagging an unrelated check counts as a false negative. Separate missed and unexpected finding counts expose mismatches within a case. A positive finding can be a factual issue or an unresolved verification need. Citation validity checks that the cited ID and provenance match the supplied evidence. It does not establish that a source is authoritative. Exact accepted answers score corrections. Unscored changes require manual review for newly introduced errors. Undefined rates are emitted as JSON null.
 
 ## Synthetic development run
 
