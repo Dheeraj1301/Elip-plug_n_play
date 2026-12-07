@@ -1,5 +1,13 @@
 # Offline replay
 
+## Pre-submission simulation target
+
+The standalone demo will simulate a host career assistant using CARL's public request and response contracts. Before submission, use a versioned, labeled synthetic dataset with separate development and held-out cases. Access to Elip's private code, website integration, and production performance measurements belongs to the post-submission review.
+
+Use 98% as the target for exact case pass rate on the frozen held-out simulation, with 97% as the minimum for review. A case passes only if its expected findings, status, and response behavior all match. Report the numerator, denominator, and counts by scenario. Include correct controls, factual contradictions, conditional preferences, conflicting and missing evidence, budget limits, and cases where a correction could invalidate a downstream claim. Treat unauthorized calls, unsupported eligibility passes, and changes to correct responses as separate failures that require resolution before packaging. Review every remaining mismatch and record its severity. The current four-case smoke test does not measure this target.
+
+Assess live integration feasibility and actual Elip performance separately when an authorized host boundary becomes available.
+
 From the repository root, run `python -m evaluation.replay evaluation/synthetic_smoke.jsonl` and `python -m pytest -q -rx`. The replay emits one JSON report with aggregate metrics and case-level outcomes. Keep private reports and artifacts outside Git.
 
 Use one evidence class and dataset split per run. Each JSONL line names its source artifact, initial response, request evidence, recoverable evidence, expected finding identifiers, and accepted final answers if available. Include correct controls. Freeze held-out cases and their labels before opening them for evaluation.
