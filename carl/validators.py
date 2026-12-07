@@ -1,5 +1,6 @@
 """Deterministic checks for structured claims and explicitly supplied rules."""
 
+import math
 from collections import defaultdict
 from time import perf_counter
 from typing import Literal
@@ -17,7 +18,23 @@ def _equal(left, right):
         return False  # The initial predicates support scalar values only.
     if isinstance(left, bool) or isinstance(right, bool):
         return left is right
+    if isinstance(left, str) != isinstance(right, str):
+        # Structured evidence may store 8.47 while an extracted claim says "8.47".
+        left, right = _number(left), _number(right)
+        return left is not None and left == right
     return left == right
+
+
+def _number(value):
+    if isinstance(value, (int, float)):
+        return value
+    if isinstance(value, str):
+        try:
+            number = float(value.strip())
+        except ValueError:
+            return None
+        return number if math.isfinite(number) else None
+    return None
 
 
 def _resolvable(records):

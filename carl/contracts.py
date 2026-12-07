@@ -67,6 +67,13 @@ def _reject_cycles(edges: dict[str, list[str]]) -> None:
                 stack.append((child, iter(edges.get(child, []))))
 
 
+
+def _require_unique(kind: str, ids: list[str]) -> None:
+    # Check IDs become output check IDs; duplicates make findings ambiguous.
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"{kind} IDs must be unique")
+
+
 class Budget(Contract):
     timeout_ms: int = Field(default=1000, gt=0)
     max_correction_calls: int = Field(default=0, ge=0, le=1)
@@ -105,6 +112,11 @@ class PreRequest(Contract):
     budget: Budget = Field(default_factory=Budget)
     external_model_consent: bool = False
 
+    @model_validator(mode="after")
+    def validate_unique_rule_ids(self):
+        _require_unique("rule", [rule.id for rule in self.preferences])
+        return self
+
 
 class PreResult(Contract):
     schema_version: Literal["1.0"] = "1.0"
@@ -119,6 +131,11 @@ class PreResult(Contract):
 class PostRequest(PreRequest):
     original_response: str
     claims: list[Claim] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_unique_claim_ids(self):
+        _require_unique("claim", [claim.id for claim in self.claims])
+        return self
 
 
 class Finding(Contract):

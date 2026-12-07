@@ -1,4 +1,7 @@
-"""Regenerate contracts/*.schema.json from the Pydantic models (single source of truth)."""
+"""Regenerate contracts/*.schema.json from the Pydantic models.
+
+Run from the repository root: python -m scripts.export_schemas
+"""
 
 import json
 from pathlib import Path
