@@ -11,6 +11,7 @@ The Phase 1 checkpoint adds v1 Python contracts and evidence graph types. Run co
 - Independently addressable and host-dependent problems are separated in [docs/PHASE_0_REPORT.md](docs/PHASE_0_REPORT.md).
 - Preliminary contracts are in `contracts/`; the evaluation manifest template is in `evaluation/`.
 - The proposal summary's question IDs and evidence needs are in [docs/REPLAY_SCOPE.md](docs/REPLAY_SCOPE.md).
+- The offline replay command, metrics, and measured synthetic results are in [EVALUATION.md](EVALUATION.md).
 
 ## Review gate
 
