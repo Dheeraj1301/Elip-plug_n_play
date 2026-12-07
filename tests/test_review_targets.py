@@ -1,4 +1,4 @@
-"""Development targets from the independent held-out review (tester: Claude Code).
+"""Development targets from the independent held-out review (independent reviewer).
 
 These are NEW synthetic examples of two failure classes the held-out run found.
 They are not copies of held-out cases. Tests marked xfail(strict=True) describe
@@ -84,7 +84,7 @@ def test_wrong_claim_in_scale_notation_is_still_a_contradiction(claimed):
     assert [f.check_id for f in result.issues] == ["claim.cgpa"]
 
 
-# --- Review of fd27c77 ------------------------------------------------------------------------
+# --- Review of the scoped sentence-correction change -------------------------------------
 
 def test_integral_float_evidence_keeps_the_answers_number_style():
     # Evidence from spreadsheets often stores years as 2026.0; the correction must not print "2026.0".

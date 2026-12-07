@@ -1,6 +1,6 @@
 # Evidence-driven optimization review
 
-Baseline commit `2b3c91f` has advisory preprocessing, a post-response validator, bounded local evidence recovery, scoped numeric corrections, a paired-evidence fit audit and an optional HTTP adapter. The source tree and tracked tests were unchanged during the baseline run.
+Baseline commit `3cd6791` has advisory preprocessing, a post-response validator, bounded local evidence recovery, scoped numeric corrections, a paired-evidence fit audit and an optional HTTP adapter. The source tree and tracked tests were unchanged during the baseline run.
 
 | Capability | Existing behavior | Minimum next change |
 |---|---|---|

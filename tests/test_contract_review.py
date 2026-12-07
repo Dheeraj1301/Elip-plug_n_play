@@ -1,4 +1,4 @@
-"""Regression tests from the Phase 0/1 review (tester: Claude Code)."""
+"""Regression tests from the Phase 0/1 review (independent reviewer)."""
 
 import json
 from pathlib import Path
