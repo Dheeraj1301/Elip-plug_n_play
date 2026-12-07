@@ -8,7 +8,9 @@ Use 98% as the target for exact case pass rate on the frozen held-out simulation
 
 Assess live integration feasibility and actual Elip performance separately when an authorized host boundary becomes available.
 
-Set `expected_adaptive_status` and `accepted_final_responses` on each readiness case. Run `python -m evaluation.replay <holdout.jsonl> --check-readiness`. The command exits nonzero for a development run, an unscored case, a critical failure, or an exact-case rate below 97%. A separate frozen holdout still needs to be prepared.
+Set `expected_adaptive_status` and `accepted_final_responses` on each readiness case. Run `python -m evaluation.replay evaluation/simulation_holdout_v1.jsonl --check-readiness`. The command exits nonzero for a development run, an unscored case, a critical failure, or an exact-case rate below 97%.
+
+The first frozen synthetic suite contains 32 cases with expectations committed before the run in `0566002`. The adaptive variant matched 32 of 32, including 10 correct controls and six expected automatic corrections. The gate recorded zero critical failures and zero model calls. The suite was authored with knowledge of the implementation and includes related case families, so the result measures conformance to these scenarios. It does not estimate performance on independently designed cases or on Elip. Add reviewer-authored scenarios in a separate suite to test broader coverage.
 
 From the repository root, run `python -m evaluation.replay evaluation/synthetic_smoke.jsonl` and `python -m pytest -q -rx`. The replay emits one JSON report with aggregate metrics and case-level outcomes. Keep private reports and artifacts outside Git.
 
