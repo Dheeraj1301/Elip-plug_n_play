@@ -8,6 +8,6 @@
 | Missing evidence | M01–M03 → M04 keyed recovery → M05 bounded fallback |
 | Release | Offline replay → approved live-model experiments if needed → integration demo → Docker handoff |
 
-Phase 1 adds versioned evidence nodes and typed links. Phase 3 will index records by subject, field and version, then retrieve requested keys and relevant links within explicit record and depth limits. Evidence text stays with the source. Measure records read, bytes selected and provider-reported input tokens when a model is used. Token savings remain unmeasured.
+Phase 1 adds versioned evidence nodes and typed links. [Phase 3 recovery](../carl/recovery.py) indexes records by subject, field and version. It returns exact requested buckets and may include direct links between selected records. It reports lookup count and serialized result size. An evidence bucket that exceeds the record limit stays deferred to avoid hiding conflicts. Phase 4 will wire recovery into validation. Model token savings remain unmeasured.
 
 Codex and Claude Code can start with this file and inspect the linked files relevant to a commit. Update this index when ownership, phase status, or file locations change.
