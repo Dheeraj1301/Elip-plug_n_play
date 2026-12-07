@@ -1,0 +1,85 @@
+{
+  "candidate_id": "candidate",
+  "job_id": "job",
+  "resume_version": "v1",
+  "job_version": "v1",
+  "reasons": [
+    {
+      "id": "graduation",
+      "field": "graduation_year",
+      "operator": "one_of",
+      "candidate_evidence_id": "resume-graduation",
+      "job_evidence_id": "job-batches"
+    },
+    {
+      "id": "experience",
+      "field": "experience_months",
+      "operator": "minimum",
+      "candidate_evidence_id": "resume-experience",
+      "job_evidence_id": "job-minimum"
+    },
+    {
+      "id": "cgpa",
+      "field": "cgpa",
+      "operator": "minimum",
+      "job_evidence_id": "job-cgpa"
+    }
+  ],
+  "evidence": {
+    "records": [
+      {
+        "id": "resume-graduation",
+        "subject": "candidate",
+        "field": "graduation_year",
+        "value": 2027,
+        "version": "v1",
+        "source_ref": "synthetic:resume-graduation",
+        "observed_at": "2026-12-01T00:00:00Z",
+        "state": "verified"
+      },
+      {
+        "id": "job-batches",
+        "subject": "job",
+        "field": "graduation_year",
+        "value": [
+          2027,
+          2028
+        ],
+        "version": "v1",
+        "source_ref": "synthetic:job-batches",
+        "observed_at": "2026-12-01T00:00:00Z",
+        "state": "verified"
+      },
+      {
+        "id": "resume-experience",
+        "subject": "candidate",
+        "field": "experience_months",
+        "value": 12,
+        "version": "v1",
+        "source_ref": "synthetic:resume-experience",
+        "observed_at": "2026-12-01T00:00:00Z",
+        "state": "verified"
+      },
+      {
+        "id": "job-minimum",
+        "subject": "job",
+        "field": "experience_months",
+        "value": 18,
+        "version": "v1",
+        "source_ref": "synthetic:job-minimum",
+        "observed_at": "2026-12-01T00:00:00Z",
+        "state": "verified"
+      },
+      {
+        "id": "job-cgpa",
+        "subject": "job",
+        "field": "cgpa",
+        "value": 8,
+        "version": "v1",
+        "source_ref": "synthetic:job-cgpa",
+        "observed_at": "2026-12-01T00:00:00Z",
+        "state": "verified"
+      }
+    ]
+  }
+}

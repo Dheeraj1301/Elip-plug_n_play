@@ -25,4 +25,6 @@ Use `carl.adapters.preprocess` for advisory request normalization and rule plann
 
 See the [adoption checklist](docs/ADOPTION_CHECKLIST.md) for submission evidence and a shadow pilot plan.
 
+See the [local HTTP integration guide](INTEGRATION.md) for response validation and paired candidate/job evidence audits.
+
 API expenditure to date: **USD 0.00**.
