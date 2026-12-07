@@ -33,6 +33,13 @@ def test_unbound_citation_cannot_support_a_reason(problem):
     assert audit_fit(FitAuditRequest.model_validate(request)).findings[0].status == "unknown"
 
 
+
+def test_same_value_in_another_type_is_not_a_conflict():
+    request = body()
+    record = request["evidence"]["records"][0]
+    request["evidence"]["records"].append(dict(record, id="same-year-as-text", value=str(record["value"])))
+    assert audit_fit(FitAuditRequest.model_validate(request)).findings[0].status == "supported"
+
 def test_http_contracts_and_sanitized_validation_error():
     pytest.importorskip("fastapi")
     pytest.importorskip("httpx")

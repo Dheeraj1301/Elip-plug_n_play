@@ -55,7 +55,7 @@ def _bound_fact(index, cited_id, subject, field, version) -> Evidence | None:
     cited = next((record for record in verified if record.id == cited_id), None)
     if cited is None:
         return None
-    if any(record.id != cited.id and record.value != cited.value for record in verified):
+    if any(record.id != cited.id and not _equal(record.value, cited.value, field) for record in verified):
         return None
     return cited
 

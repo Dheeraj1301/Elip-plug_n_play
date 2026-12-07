@@ -84,7 +84,9 @@ def run(
     elapsed_ms = lambda: (perf_counter() - start) * 1000
 
     def finish(current: PostResult, state: str, **changes):
-        return current.model_copy(update={
+        # Revalidate so every returned result satisfies the status invariants.
+        return PostResult.model_validate({
+            **current.model_dump(),
             "original_response": request.original_response,
             "fallback_path": [*path, state],
             "execution_duration_ms": elapsed_ms(),
