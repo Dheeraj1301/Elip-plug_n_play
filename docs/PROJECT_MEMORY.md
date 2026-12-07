@@ -1,0 +1,13 @@
+# CARL project memory
+
+| Node | Links |
+|---|---|
+| Scope and phase gates | [Phase 0 report](PHASE_0_REPORT.md) → [implementation plan](../IMPLEMENTATION_PLAN.md) |
+| Replay cases | [Question mapping](REPLAY_SCOPE.md) → [case template](../evaluation/CASE_TEMPLATE.md) → [evidence manifest](../evaluation/evidence_manifest.csv) |
+| Candidate and job evidence | [Versioned contracts](../carl/contracts.py) → M01 facts, M02 preferences and eligibility, M03 response consistency |
+| Missing evidence | M01–M03 → M04 keyed recovery → M05 bounded fallback |
+| Release | Offline replay → approved live-model experiments if needed → integration demo → Docker handoff |
+
+Phase 1 adds versioned evidence nodes and typed links. Phase 3 will index records by subject, field and version, then retrieve requested keys and relevant links within explicit record and depth limits. Evidence text stays with the source. Measure records read, bytes selected and provider-reported input tokens when a model is used. Token savings remain unmeasured.
+
+Codex and Claude Code can start with this file and inspect the linked files relevant to a commit. Update this index when ownership, phase status, or file locations change.

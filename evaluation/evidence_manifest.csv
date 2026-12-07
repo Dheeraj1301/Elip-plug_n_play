@@ -1,0 +1,2 @@
+case_id,artifact_id,evidence_class,artifact_type,source_reference,captured_at,verified_at,version,consent_class,verification_method,dataset_split,supported_checks,contains_personal_data,notes
+EXAMPLE-001,ART-001,synthetic,agent_response,local-placeholder,2026-12-07T00:00:00+05:30,,1,synthetic,not_applicable,development,M01,false,Replace this example before evaluation

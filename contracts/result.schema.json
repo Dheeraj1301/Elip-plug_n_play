@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/carl/result-v0.schema.json",
+  "title": "CARL preliminary result",
+  "type": "object",
+  "required": ["schema_version", "request_id", "original_response", "final_response", "validation_status", "checks_performed"],
+  "properties": {
+    "schema_version": {"const": "0.1-draft"},
+    "request_id": {"type": "string"},
+    "original_response": {"type": "string"},
+    "final_response": {"type": "string"},
+    "validation_status": {"enum": ["PASS", "CORRECTED", "PARTIALLY_VERIFIED", "NEEDS_EVIDENCE", "NEEDS_CLARIFICATION", "FAILED"]},
+    "checks_performed": {"type": "array", "items": {"type": "string"}},
+    "detected_issues": {"type": "array", "items": {"type": "object"}},
+    "corrective_actions": {"type": "array", "items": {"type": "object"}},
+    "unresolved_issues": {"type": "array", "items": {"type": "object"}},
+    "fallback_path": {"type": "array", "items": {"type": "string"}},
+    "llm_calls": {"type": "integer", "minimum": 0},
+    "token_usage": {"type": ["object", "null"]},
+    "estimated_api_cost_usd": {"type": "number", "minimum": 0},
+    "execution_duration_ms": {"type": "number", "minimum": 0},
+    "evidence_provenance": {"type": "array", "items": {"type": "object"}}
+  },
+  "additionalProperties": false
+}

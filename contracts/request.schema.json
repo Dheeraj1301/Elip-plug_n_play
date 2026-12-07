@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/carl/request-v0.schema.json",
+  "title": "CARL preliminary request",
+  "type": "object",
+  "required": ["schema_version", "request_id", "user_query", "original_response"],
+  "properties": {
+    "schema_version": {"const": "0.1-draft"},
+    "request_id": {"type": "string", "minLength": 1},
+    "candidate_id": {"type": ["string", "null"]},
+    "user_query": {"type": "string"},
+    "original_response": {"type": "string"},
+    "structured_claims": {"type": "array", "items": {"type": "object"}},
+    "resume_version": {"type": ["string", "null"]},
+    "verified_facts": {"type": "array", "items": {"type": "object"}},
+    "preferences": {"type": "array", "items": {"type": "object"}},
+    "job_metadata": {"type": ["object", "null"]},
+    "job_description": {"type": ["string", "null"]},
+    "evidence_references": {"type": "array", "items": {"type": "string"}},
+    "application_records": {"type": "array", "items": {"type": "object"}},
+    "allowed_fallback_capabilities": {"type": "array", "items": {"type": "string"}},
+    "maximum_execution_budget": {"type": ["object", "null"]},
+    "privacy_and_consent": {"type": "object"}
+  },
+  "additionalProperties": false
+}
