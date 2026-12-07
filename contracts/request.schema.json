@@ -108,6 +108,16 @@
           ],
           "title": "State",
           "type": "string"
+        },
+        "assertion_context": {
+          "default": "observed",
+          "enum": [
+            "observed",
+            "hypothetical",
+            "inferred"
+          ],
+          "title": "Assertion Context",
+          "type": "string"
         }
       },
       "required": [
@@ -175,6 +185,35 @@
       "type": "object"
     },
     "JsonValue": {},
+    "RequestContext": {
+      "additionalProperties": false,
+      "description": "Ephemeral facts and constraints supplied for one request.",
+      "properties": {
+        "hypothetical_facts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Hypothetical Facts",
+          "type": "object"
+        },
+        "model_inferences": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Model Inferences",
+          "type": "object"
+        },
+        "temporary_constraints": {
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "title": "Temporary Constraints",
+          "type": "array"
+        }
+      },
+      "title": "RequestContext",
+      "type": "object"
+    },
     "ResultCoverage": {
       "additionalProperties": false,
       "description": "Explicit host intent and the complete displayed item types, when available.",
@@ -381,6 +420,9 @@
       "default": false,
       "title": "External Model Consent",
       "type": "boolean"
+    },
+    "request_context": {
+      "$ref": "#/$defs/RequestContext"
     },
     "original_response": {
       "title": "Original Response",

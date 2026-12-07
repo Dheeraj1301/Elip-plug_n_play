@@ -105,6 +105,8 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
     start = perf_counter()
     index: dict[tuple[str, str], list[Evidence]] = defaultdict(list)
     for record in request.evidence.records:
+        if record.assertion_context != "observed":
+            continue
         if record.subject == request.candidate_id and request.resume_version is not None:
             if record.version != request.resume_version:
                 continue
@@ -131,9 +133,10 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
                 issues.append(Finding(check_id=check, reason="The application history contains job recommendations"))
 
     mandatory: list[Truth] = []
+    rules = request.applicable_rules()
     permitted_preference_fields: set[frozenset[str]] = set()
     if job_id is not None:
-        for rule in request.preferences:
+        for rule in rules:
             if rule.kind != "exception":
                 continue
             trigger, requirements = rule.criteria.get("when"), rule.criteria.get("requires")
@@ -141,7 +144,7 @@ def validate(request: PostRequest, *, job_id: str | None = None) -> PostResult:
                     and _predicates(trigger, job_id, index)[0] == "satisfied"
                     and _predicates(requirements, job_id, index)[0] == "satisfied"):
                 permitted_preference_fields.add(frozenset(trigger))
-    for rule in request.preferences:
+    for rule in rules:
         check_id = f"{'eligibility' if rule.kind == 'mandatory' else 'preference'}.{rule.id}"
         checks.append(check_id)
         if job_id is None and rule.kind != "mandatory":

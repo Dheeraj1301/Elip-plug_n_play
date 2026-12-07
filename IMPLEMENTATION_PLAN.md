@@ -1,6 +1,14 @@
 # Minimal implementation plan
 
-This plan is proposed for later approval; only Phase 0 is currently authorized.
+The original phases below describe the path to the existing offline baseline and API. The optimization review establishes the next approval gate.
+
+## Evidence-driven optimization
+
+1. **Policy and isolation.** Add a typed pre-execution decision function and request-local context. Test every action family using fake dispatchers and independent execution counters. Check that hypothetical facts, temporary constraints and unauthorized writes cannot affect a subsequent request. Review before the next optimization.
+2. **Evidence and coverage.** Add usage classification and explicit validation coverage. Reuse versioned facts and existing eligibility comparisons. Add confirmed-only recommendation findings when the host provides per-job eligibility. Review before expanding retrieval.
+3. **Provenance and recovery.** Add structured origin and separate vacancy, application and verification states. Measure the benefit of local targeted recovery first. External retrieval and single-model correction require separate review and authorization.
+
+The [architecture review](docs/OPTIMIZATION_ARCHITECTURE.md) records the baseline, proposed boundaries and acceptance checks. Q21–Q28 currently refer to the supplied brief's summaries. Capture-backed replay requires the original artifacts. Preserve the existing Q01–Q20 mapping and synthetic suites.
 
 ## Phase 1 — Contracts and ground truth
 

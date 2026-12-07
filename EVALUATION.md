@@ -47,3 +47,9 @@ Run `python -m evaluation.replay evaluation/proposal_simulation_v1.jsonl`. Each 
 | Combined | 4/4 | Clean combined output, four simultaneous findings, retrieval across subjects, contaminated application history and conflicting status | Each case tests host-visible evidence only. |
 
 These new scenarios are development tests authored with knowledge of the implementation. The previous frozen 32-case suite remains separate. Neither suite measures actual Elip performance.
+
+## Policy and isolation checkpoint
+
+After the changes, both existing suites still matched 32/32 and 28/28. Ten added tests exercise scoped policy decisions and context isolation. Across six action families, the mock dispatched six authorized calls and zero calls for 24 denied or ambiguous proposals. A separate scenario dispatched neither unavailable history retrieval nor the explicitly forbidden search suggested by untrusted text. The tests also verified that temporary constraints and hypothetical or inferred facts did not change the next request or establish verified evidence.
+
+In one local before-and-after run, adaptive in-process p50/p95 was 0.024/0.125 ms before and 0.026/0.206 ms after on the frozen suite. On the proposal suite it was 0.029/0.108 ms before and 0.026/0.144 ms after. These short runs are regression observations and do not establish an improvement or a service-level latency. Both suites made zero model calls and incurred $0.00 of API spend.

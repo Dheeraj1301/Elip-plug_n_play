@@ -18,6 +18,7 @@ class Evidence(Contract):
     source_ref: str
     observed_at: AwareDatetime
     state: Literal["verified", "outdated", "conflicting", "unknown"]
+    assertion_context: Literal["observed", "hypothetical", "inferred"] = "observed"
 
 
 class EvidenceLink(Contract):
@@ -96,6 +97,20 @@ class Rule(Contract):
     source_ref: str
 
 
+class RequestContext(Contract):
+    """Ephemeral facts and constraints supplied for one request."""
+
+    hypothetical_facts: dict[str, JsonValue] = Field(default_factory=dict)
+    model_inferences: dict[str, JsonValue] = Field(default_factory=dict)
+    temporary_constraints: list[Rule] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_temporary_constraints(self):
+        if any(rule.kind == "mandatory" for rule in self.temporary_constraints):
+            raise ValueError("mandatory job requirements belong in host evidence and rules")
+        return self
+
+
 class PreRequest(Contract):
     schema_version: Literal["1.0"] = "1.0"
     request_id: str = Field(min_length=1)
@@ -111,10 +126,14 @@ class PreRequest(Contract):
     allowed_fallback_capabilities: list[Literal["lookup", "correct", "review"]] = Field(default_factory=list)
     budget: Budget = Field(default_factory=Budget)
     external_model_consent: bool = False
+    request_context: RequestContext = Field(default_factory=RequestContext)
+
+    def applicable_rules(self) -> list[Rule]:
+        return self.preferences + self.request_context.temporary_constraints
 
     @model_validator(mode="after")
     def validate_unique_rule_ids(self):
-        _require_unique("rule", [rule.id for rule in self.preferences])
+        _require_unique("rule", [rule.id for rule in self.applicable_rules()])
         return self
 
 

@@ -26,18 +26,21 @@ def _lookup_keys(request: PostRequest, result: PostResult, job_id: str | None):
 def _merge(existing: EvidenceGraph, recovered: EvidenceGraph) -> EvidenceGraph:
     records = {record.id: record for record in existing.records}
     for record in recovered.records:
+        if record.assertion_context != "observed":
+            continue
         if record.id in records and records[record.id] != record:
             raise ValueError("recovered evidence conflicts with an existing record ID")
         records[record.id] = record
     links = {(link.source, link.target, link.relation): link
-             for link in existing.links + recovered.links}
+             for link in existing.links + recovered.links
+             if link.source in records and link.target in records}
     return EvidenceGraph(records=list(records.values()), links=list(links.values()))
 
 
 def _scalar_correction(request: PostRequest, result: PostResult):
     # Free prose may contain conclusions that depend on the wrong value.
     # Rewrite only an independent claim in a bare answer or supported sentence.
-    if request.preferences or len(request.claims) != 1 or len(result.issues) != 1:
+    if request.applicable_rules() or len(request.claims) != 1 or len(result.issues) != 1:
         return None
     claim = request.claims[0]
     issue = result.issues[0]

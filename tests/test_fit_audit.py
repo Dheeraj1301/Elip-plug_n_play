@@ -47,6 +47,12 @@ def test_http_contracts_and_sanitized_validation_error():
     validated = client.post("/v1/validate", json=demo)
     assert validated.status_code == 200
     assert validated.json()["final_response"] == "8.47"
+    policy = client.post("/v1/policy/evaluate", json={
+        "policy": {"request_id": "demo", "denied_actions": ["new_job_search"]},
+        "proposal": {"request_id": "demo", "action": "new_job_search", "target": "job-query"},
+    })
+    assert policy.status_code == 200
+    assert policy.json()["decision"] == "DENY"
     invalid = client.post("/v1/preprocess", json={"user_query": {"private": "redact this"}})
     assert invalid.status_code == 422
     assert invalid.json() == {"detail": "Invalid CARL request"}

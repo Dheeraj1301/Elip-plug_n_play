@@ -83,6 +83,8 @@ def _condition(operator, field, candidate, requirement) -> bool | None:
 def audit_fit(request: FitAuditRequest) -> FitAuditResult:
     index: dict[tuple[str, str, str], list[Evidence]] = {}
     for record in request.evidence.records:
+        if record.assertion_context != "observed":
+            continue
         index.setdefault((record.subject, record.field, record.version), []).append(record)
     findings = []
     for reason in request.reasons:

@@ -34,7 +34,7 @@ def preprocess(request: PreRequest) -> PreResult:
     query = " ".join(request.user_query.split())
     if not query:
         ambiguities.append("The request has no query text")
-    for rule in request.preferences:
+    for rule in request.applicable_rules():
         prefix = "eligibility" if rule.kind == "mandatory" else "preference"
         checks.append(f"{prefix}.{rule.id}")
         if rule.kind == "mandatory":
@@ -49,7 +49,7 @@ def preprocess(request: PreRequest) -> PreResult:
     return PreResult(
         request_id=request.request_id, normalized_query=query, applicable_checks=checks,
         required_evidence_keys=sorted(keys), ambiguities=ambiguities,
-        applicable_constraints=request.preferences,
+        applicable_constraints=request.applicable_rules(),
     )
 
 
