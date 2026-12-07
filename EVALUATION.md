@@ -1,8 +1,8 @@
 # Offline replay
 
-## Pre-submission simulation target
+## Simulation acceptance criteria
 
-The standalone demo will simulate a host career assistant using CARL's public request and response contracts. Before submission, use a versioned, labeled synthetic dataset with separate development and held-out cases. Access to Elip's private code, website integration, and production performance measurements belongs to the post-submission review.
+The replay runner exercises CARL's public request and response contracts with labeled development and held-out fixtures. Production validation requires an authorized host integration.
 
 Use 98% as the target for exact case pass rate on the frozen held-out simulation, with 97% as the minimum for review. A case passes only if its expected findings, status, and response behavior all match. Report the numerator, denominator, and counts by scenario. Include correct controls, factual contradictions, conditional preferences, conflicting and missing evidence, budget limits, and cases where a correction could invalidate a downstream claim. Treat unauthorized calls, unsupported eligibility passes, and changes to correct responses as separate failures that require resolution before packaging. Review every remaining mismatch and record its severity. The current four-case smoke test does not measure this target.
 

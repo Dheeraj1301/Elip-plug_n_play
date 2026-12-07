@@ -1,6 +1,6 @@
 # Minimal implementation plan
 
-The original phases below describe the path to the existing offline baseline and API. The optimization review establishes the next approval gate.
+The original phases describe the path to the current offline baseline and API. The optimization work extends those interfaces.
 
 ## Evidence-driven optimization
 
@@ -42,4 +42,4 @@ Exit gate: results are reproducible and distinguish captured behavior from synth
 
 Phases 6–8 and M06/M07 require separate approval. Phase 6 also requires verified pricing and explicit authorization for paid calls.
 
-After the integration demo, evaluate Docker packaging and separate Codex and Claude Code plugin adapters around the same CARL library. The user plans to finish Docker verification on their Docker-enabled system.
+Container packaging and client adapters are optional distribution work. They use the same CARL contracts and regression fixtures as the Python package.

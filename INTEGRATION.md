@@ -1,6 +1,6 @@
-# Integrate CARL at the response boundary
+# Host integration
 
-CARL checks facts and reasons supplied by a host against scoped evidence. Start with a shadow call after the host drafts its response and before it displays or stores any correction.
+Place CARL between response generation and display. For a shadow rollout, retain the original response and record validation outcomes with access controls appropriate to the candidate data.
 
 ## Run locally
 
@@ -9,7 +9,7 @@ python -m pip install ".[api,test]"
 python -m uvicorn carl.api:app --host 127.0.0.1 --port 8000
 ```
 
-In a second PowerShell terminal, send the synthetic audit fixture:
+Example request using the synthetic audit fixture.
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/v1/audit-fit -ContentType application/json -InFile evaluation/fit_audit_request.json
@@ -37,7 +37,7 @@ Example request to `/v1/policy/evaluate`. The response is `DENY`.
 
 Place temporary user constraints in `request_context.temporary_constraints`. Attached hypothetical facts and model inferences stay in that request and do not supply verified evidence. Mark hypothetical or inferred records with `assertion_context` if they appear in a source graph. Leave persistent changes to a separately authorized host operation.
 
-Use `lookup` for one scoped local recovery batch and `correct` for narrow numeric corrections followed by revalidation. Omit `correct` for a shadow pilot. Review unresolved findings before displaying returned text. Synchronous evidence providers must enforce their own I/O timeouts.
+Use `lookup` for one scoped local recovery batch and `correct` for narrow numeric corrections followed by revalidation. Inspect unresolved findings before displaying returned text. Synchronous evidence providers must enforce their own I/O timeouts.
 
 Use consistent units for ordered comparisons. For example, supply both candidate experience and job minimum in months. The audit checks evidence subject, field and version, and abstains when verified values disagree. The host is responsible for accurately mapping a requirement and its comparator from the source. If the host displays a narrative reason, render it from the audited structures or review its wording separately.
 

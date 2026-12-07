@@ -10,4 +10,4 @@
 
 Phase 1 adds versioned evidence nodes and typed links. [Phase 3 recovery](../carl/recovery.py) indexes records by subject, field and version. It returns exact requested buckets and may include direct links between selected records. It reports lookup count and serialized result size. An evidence bucket that exceeds the record limit stays deferred to avoid hiding conflicts. The [Phase 4 orchestrator](../carl/orchestrator.py) uses these lookups after validation identifies missing fields. Model token savings remain unmeasured.
 
-Codex and Claude Code can start with this file and inspect the linked files relevant to a commit. Update this index when ownership, phase status, or file locations change.
+The links map each capability to its implementation and replay evidence.
